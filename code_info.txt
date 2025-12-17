@@ -1,0 +1,14 @@
+For alignment and SNP calling, we used fq2bam and haplotypecaller tools from the GPU accelerated NVIDIA Parabricks toolkit (full tool documentation available at https://docs.nvidia.com/clara/parabricks/latest/toolreference.html).
+
+1. For alignment we used the following fq2bam command:
+
+docker run --gpus all --rm -v $(pwd):/workdir nvcr.io/nvidia/clara/clara-parabricks:4.6.0-1 pbrun fq2bam --ref ref_genome/GCA_023699985.4_Ovbor_1.2_genomic.fa --in-fq trimmed/sample_R1.trim.fq.gz trimmed/sample_R2.trim.fq.gz '@RG\tID:22WWHYLT4.3\tSM:sample\tLB:sample\tPL:ILLUMINA\tPU:22WWHYLT4.3' --bwa-options='-M' --out-bam sample_ban/sample.bam --logfile logs/sample_fq2bam.log
+
+This command is analogous to the GATK bwa mem, GATK SortSam, MarkDuplicates and BaseRecalibrator commands (consult https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_fq2bam.html for detailed information)
+
+
+2. For SNP calling we used the following haplotypecaller command:
+
+docker run --gpus all --rm -v $(pwd):/workdir nvcr.io/nvidia/clara/clara-parabricks:4.6.0-1 pbrun haplotypecaller --ref ref_genome/GCA_023699985.4_Ovbor_1.2_genomic.fa --in-bam sample_bam/sample.bam --gvcf --out-variants sample_vcf/sample.g.vcf.gz --logfile logs/sample_haplotypecaller.log
+
+This command is analogous to the GATK ApplyBQSR and HaplotypeCaller commands (consult https://docs.nvidia.com/clara/parabricks/latest/documentation/tooldocs/man_haplotypecaller.html for detailed information)
